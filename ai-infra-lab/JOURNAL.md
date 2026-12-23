@@ -79,3 +79,16 @@ The learner recreated gpu-lab. Kubernetes v1.37.0 reported one Ready node, no ta
 ### Experiment 01 — prediction confirmed
 
 Applied [gpu-pod.yaml](experiments/01-gpu-scheduling/gpu-pod.yaml) to kind-gpu-lab. The API stored a request of one lab.example/sim-gpu from the limit alone. The Pod remained Pending with no nodeName, PodScheduled=False and reason Unschedulable. The FailedScheduling event reported Insufficient lab.example/sim-gpu. Evicting workloads cannot create missing inventory. Left default/gpu-test in place to observe rescheduling when inventory appears. The pause container requires no GPU compute.
+
+### Experiment 02 — automatic scheduling after a Node status update
+
+Prediction confirmed. The original default/gpu-test was Pending with no node assigned. It was the only requester. With no device plugin managing this key, we changed only the synthetic capacity from absent to two in the disposable lab.
+
+```bash
+kubectl --context kind-gpu-lab patch node gpu-lab-control-plane --subresource=status --type=merge `
+  -p '{"status":{"capacity":{"lab.example/sim-gpu":"2"}}}'
+```
+
+The patch response showed capacity 2 while allocatable still lacked the key. After kubelet reconciliation, allocatable was 2. The scheduler can requeue an unschedulable Pod when allocatable increases. The Scheduled event confirmed binding to gpu-lab-control-plane. The UID was unchanged and the Pod became Running and Ready. No scheduler trace was collected to distinguish the precise queue trigger from a periodic retry.
+
+One unit requested out of two leaves one available for another request. Allocatable stays at two. No device IDs, plugin Allocate RPC or GPU acceleration were involved. Left the Pod and synthetic capacity in place. Before plugin tests, remove the manual inventory and use a fresh Pod so an existing binding cannot be mistaken for plugin allocation.
