@@ -46,3 +46,9 @@ Day 1 runtime checkpoint complete. Next experiment after installation approval a
 Installed approved Linux amd64 binaries kind v0.33.0 and kubectl v1.37.0 in /usr/local/bin after verifying both SHA-256 checksums. The kubectl version matches the default kind node release. Verified kind version, kubectl version --client and kind get clusters as the regular Ubuntu user. No clusters found. Host free memory was about 714 MiB.
 
 WSL exposes /dev/dxg and libdxcore.so. GPU compute in Ubuntu or containers remains unverified. The simulated resource will provide scheduling inventory only.
+
+### Scheduling prediction — awaiting experiment
+
+The learner predicts that the API accepts the Pod and the scheduler leaves it Pending because no node has the requested resource. Under default admission, a limit of one lab.example/sim-gpu with no explicit request becomes a request for one. A matching node label alone cannot supply a count. NodeResourcesFit checks allocatable units against existing requests and the incoming request.
+
+Expected evidence on an otherwise healthy single node: PodScheduled=False, reason Unschedulable, and a FailedScheduling event mentioning Insufficient lab.example/sim-gpu. No cluster or Pod has been created yet.
