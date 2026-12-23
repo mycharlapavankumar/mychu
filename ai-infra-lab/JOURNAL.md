@@ -21,3 +21,7 @@
 **Follow-up evidence** — Ubuntu has /usr/bin/dockerd, but pgrep found no running dockerd. systemd was not PID 1, so systemctl could not report service state. Docker Desktop was previously stopped.
 
 **Open question** — Could both clients reach Docker Desktop while Ubuntu's own daemon stays stopped? Predict what the two server IDs would show. No Docker startup or configuration change performed.
+
+### Server identity probe
+
+PowerShell returned file not found opening the docker_engine named pipe. The active default context targets that pipe. Neither engine pipe was present, no Docker Desktop or backend process was observed, and docker-desktop was stopped while Ubuntu was running. The failure was before the Engine API returned an ID. Retry after Desktop is ready. The shared versus separate daemon hypothesis remains open.
