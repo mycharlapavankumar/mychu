@@ -34,3 +34,9 @@ After Desktop started, Windows returned an ID. Ubuntu reached the daemon but req
 Ubuntu probe: `DOCKER_API_VERSION=1.43 docker info --format '{{.ID}}'`
 
 The IDs matched and both clients reported server 24.0.7. The separate-daemon hypothesis is ruled out for these endpoints in this run. The override applied only to the probe. Default Ubuntu CLI compatibility remains unresolved. No persistent settings changed.
+
+### Day 1 decision — native Docker in Ubuntu
+
+The learner started dockerd directly and observed a different server ID. Verified a local dockerd process and a successful unmodified Docker CLI call to Linux Engine 29.1.3. Use Ubuntu native Docker for the lab. Keep the foreground daemon running during experiments. The earlier Desktop API workaround is unnecessary here.
+
+Day 1 runtime checkpoint complete. Next experiment after installation approval and a host memory recheck: trace a single kind node to Ready. Ubuntu had 3068 MiB available while Windows reported about 723 MiB free. Neither kind nor kubectl was on the checked Ubuntu PATH.
