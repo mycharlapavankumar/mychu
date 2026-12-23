@@ -52,3 +52,9 @@ WSL exposes /dev/dxg and libdxcore.so. GPU compute in Ubuntu or containers remai
 The learner predicts that the API accepts the Pod and the scheduler leaves it Pending because no node has the requested resource. Under default admission, a limit of one lab.example/sim-gpu with no explicit request becomes a request for one. A matching node label alone cannot supply a count. NodeResourcesFit checks allocatable units against existing requests and the incoming request.
 
 Expected evidence on an otherwise healthy single node: PodScheduled=False, reason Unschedulable, and a FailedScheduling event mentioning Insufficient lab.example/sim-gpu. No cluster or Pod has been created yet.
+
+### Failed bootstrap — Day 1
+
+Kubernetes v1.37.0 kubeadm init reached wait-control-plane. Repeated POSTs to the internal API on port 6443 for the admin ClusterRoleBinding returned no HTTP status. The client exhausted its deadline. No 403 or 429 was reported. Docker events confirm exit 1 followed by node removal. Later kubectl fell back to localhost:8080 with no current context.
+
+Docker uses cgroup v1. The warning alone cannot establish the root cause. Next diagnostic after approval: retry with --retain and isolated kubeconfig, then inspect kubelet journal and crictl ps -a inside the node before changing configuration.
