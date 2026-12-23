@@ -40,3 +40,9 @@ The IDs matched and both clients reported server 24.0.7. The separate-daemon hyp
 The learner started dockerd directly and observed a different server ID. Verified a local dockerd process and a successful unmodified Docker CLI call to Linux Engine 29.1.3. Use Ubuntu native Docker for the lab. Keep the foreground daemon running during experiments. The earlier Desktop API workaround is unnecessary here.
 
 Day 1 runtime checkpoint complete. Next experiment after installation approval and a host memory recheck: trace a single kind node to Ready. Ubuntu had 3068 MiB available while Windows reported about 723 MiB free. Neither kind nor kubectl was on the checked Ubuntu PATH.
+
+### Day 1 tooling checkpoint
+
+Installed approved Linux amd64 binaries kind v0.33.0 and kubectl v1.37.0 in /usr/local/bin after verifying both SHA-256 checksums. The kubectl version matches the default kind node release. Verified kind version, kubectl version --client and kind get clusters as the regular Ubuntu user. No clusters found. Host free memory was about 714 MiB.
+
+WSL exposes /dev/dxg and libdxcore.so. GPU compute in Ubuntu or containers remains unverified. The simulated resource will provide scheduling inventory only.
