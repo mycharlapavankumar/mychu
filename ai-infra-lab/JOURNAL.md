@@ -92,3 +92,15 @@ kubectl --context kind-gpu-lab patch node gpu-lab-control-plane --subresource=st
 The patch response showed capacity 2 while allocatable still lacked the key. After kubelet reconciliation, allocatable was 2. The scheduler can requeue an unschedulable Pod when allocatable increases. The Scheduled event confirmed binding to gpu-lab-control-plane. The UID was unchanged and the Pod became Running and Ready. No scheduler trace was collected to distinguish the precise queue trigger from a periodic retry.
 
 One unit requested out of two leaves one available for another request. Allocatable stays at two. No device IDs, plugin Allocate RPC or GPU acceleration were involved. Left the Pod and synthetic capacity in place. Before plugin tests, remove the manual inventory and use a fresh Pod so an existing binding cannot be mistaken for plugin allocation.
+
+### Experiment 03 — exhaustion and release
+
+All three predictions held. We reused the Experiment 01 pause manifest, changing only metadata.name, and waited for gpu-test-2 to become Ready before creating gpu-test-3.
+
+| Stage | Running | Pending | Allocatable | Assigned requests |
+| --- | --- | --- | ---: | ---: |
+| Baseline | gpu-test | none | 2 | 1 |
+| Saturated | gpu-test, gpu-test-2 | gpu-test-3 | 2 | 2 |
+| After deleting gpu-test | gpu-test-2, gpu-test-3 | none | 2 | 2 |
+
+The third Pod had no node assignment and a FailedScheduling event reporting Insufficient lab.example/sim-gpu and no preemption victims. After deleting only the original Pod, the same third Pod (UID prefix 827ece73) received Scheduled, Created and Started events and became Ready. No inventory patch or Pod recreation was needed. The unbound request did not count against the node. Both remaining pause Pods were left running. No hardware devices were assigned.
