@@ -71,3 +71,7 @@ The kubelet journal at 09:08:43 UTC reports configuration validation refused cgr
 4. Started only the retained lab node. Inside it, stat -fc %T /sys/fs/cgroup returned cgroup2fs, kubelet became active, crictl showed all four static Pods running and the API readyz endpoint returned ok. The node registered but reported NetworkPluginNotReady (CNI uninitialized). The earlier aborted bootstrap still requires recovery or clean recreation.
 
 Rollback if needed: stop lab workloads and Docker first. Remove only the new Docker drop-in and restore the saved wsl.conf, preserving any subsequent edits. Revert the two kernel flags in the newly created Windows file. Run wsl.exe --shutdown from PowerShell after saving work in all distributions. The previous setup used a manually started dockerd. Reverting to v1 would reintroduce the kubelet failure.
+
+### Clean recreation verified
+
+The learner recreated gpu-lab. Kubernetes v1.37.0 reported one Ready node, no taints and nine running system Pods including kindnet and both CoreDNS replicas. No lab.example/sim-gpu inventory was advertised. The saved context belongs to root. Verified temporary access as the regular Ubuntu user through kind get kubeconfig and Bash process substitution. Next exercise: learner authors a one-unit Pod and checks the scheduling condition and event. No test Pod submitted yet.
