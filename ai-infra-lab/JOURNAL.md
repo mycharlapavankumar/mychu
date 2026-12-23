@@ -85,7 +85,7 @@ Applied [gpu-pod.yaml](experiments/01-gpu-scheduling/gpu-pod.yaml) to kind-gpu-l
 Prediction confirmed. The original default/gpu-test was Pending with no node assigned. It was the only requester. With no device plugin managing this key, we changed only the synthetic capacity from absent to two in the disposable lab.
 
 ```bash
-kubectl --context kind-gpu-lab patch node gpu-lab-control-plane --subresource=status --type=merge `
+kubectl --context kind-gpu-lab patch node gpu-lab-control-plane --subresource=status --type=merge \
   -p '{"status":{"capacity":{"lab.example/sim-gpu":"2"}}}'
 ```
 
