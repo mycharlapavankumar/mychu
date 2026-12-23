@@ -75,3 +75,7 @@ Rollback if needed: stop lab workloads and Docker first. Remove only the new Doc
 ### Clean recreation verified
 
 The learner recreated gpu-lab. Kubernetes v1.37.0 reported one Ready node, no taints and nine running system Pods including kindnet and both CoreDNS replicas. No lab.example/sim-gpu inventory was advertised. The saved context belongs to root. Verified temporary access as the regular Ubuntu user through kind get kubeconfig and Bash process substitution. Next exercise: learner authors a one-unit Pod and checks the scheduling condition and event. No test Pod submitted yet.
+
+### Experiment 01 — prediction confirmed
+
+Applied [gpu-pod.yaml](experiments/01-gpu-scheduling/gpu-pod.yaml) to kind-gpu-lab. The API stored a request of one lab.example/sim-gpu from the limit alone. The Pod remained Pending with no nodeName, PodScheduled=False and reason Unschedulable. The FailedScheduling event reported Insufficient lab.example/sim-gpu. Evicting workloads cannot create missing inventory. Left default/gpu-test in place to observe rescheduling when inventory appears. The pause container requires no GPU compute.
