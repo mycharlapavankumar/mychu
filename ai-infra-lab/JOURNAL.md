@@ -58,3 +58,7 @@ Expected evidence on an otherwise healthy single node: PodScheduled=False, reaso
 Kubernetes v1.37.0 kubeadm init reached wait-control-plane. Repeated POSTs to the internal API on port 6443 for the admin ClusterRoleBinding returned no HTTP status. The client exhausted its deadline. No 403 or 429 was reported. Docker events confirm exit 1 followed by node removal. Later kubectl fell back to localhost:8080 with no current context.
 
 Docker uses cgroup v1. The warning alone cannot establish the root cause. Next diagnostic after approval: retry with --retain and isolated kubeconfig, then inspect kubelet journal and crictl ps -a inside the node before changing configuration.
+
+### Root cause confirmed on retained node
+
+The kubelet journal at 09:08:43 UTC reports configuration validation refused cgroup v1. The node cgroup filesystem is tmpfs and crictl ps -a returned zero containers. The systemd cgroup driver setting does not select the kernel hierarchy version. Kubelet exits before starting static Pods, so kubeadm cannot contact the API server. No settings changed. A lab-only test could set failCgroupV1 to false in the retained node configuration and check for further startup errors. A successful kubelet start alone would not finish the failed kubeadm workflow.
