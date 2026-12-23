@@ -26,3 +26,11 @@
 
 PowerShell returned file not found opening the docker_engine named pipe. The active default context targets that pipe. Neither engine pipe was present, no Docker Desktop or backend process was observed, and docker-desktop was stopped while Ubuntu was running. The failure was before the Engine API returned an ID. Retry after Desktop is ready. The shared versus separate daemon hypothesis remains open.
 Ubuntu also returned no such file or directory for /var/run/docker.sock when run as root. Neither client obtained a server ID.
+
+### Result — shared Docker engine
+
+After Desktop started, Windows returned an ID. Ubuntu reached the daemon but requested API 1.52, above the server maximum of 1.43. The diagnostic shell had no DOCKER_API_VERSION override. No native Ubuntu dockerd process was observed.
+
+Ubuntu probe: `DOCKER_API_VERSION=1.43 docker info --format '{{.ID}}'`
+
+The IDs matched and both clients reported server 24.0.7. The separate-daemon hypothesis is ruled out for these endpoints in this run. The override applied only to the probe. Default Ubuntu CLI compatibility remains unresolved. No persistent settings changed.
