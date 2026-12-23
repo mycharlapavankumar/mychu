@@ -62,3 +62,12 @@ Docker uses cgroup v1. The warning alone cannot establish the root cause. Next d
 ### Root cause confirmed on retained node
 
 The kubelet journal at 09:08:43 UTC reports configuration validation refused cgroup v1. The node cgroup filesystem is tmpfs and crictl ps -a returned zero containers. The systemd cgroup driver setting does not select the kernel hierarchy version. Kubelet exits before starting static Pods, so kubeadm cannot contact the API server. No settings changed. A lab-only test could set failCgroupV1 to false in the retained node configuration and check for further startup errors. A successful kubelet start alone would not finish the failed kubeadm workflow.
+
+### Cgroup v2 migration and verification
+
+1. Saved the failed kubelet journal locally and backed up /etc/wsl.conf to /etc/wsl.conf.pre-gpu-lab. Enabled systemd=true under [boot], preserving DNS settings. Systemd alone left Docker on v1.
+2. Created Windows %USERPROFILE%\.wslconfig with [wsl2] and kernelCommandLine=cgroup_no_v1=all systemd.unified_cgroup_hierarchy=1. This affects every WSL2 distribution. Restarted WSL. The kernel now exposes cgroup2fs and Docker reports 2 systemd.
+3. The packaged Docker service selected the separate, empty system containerd store. Restored access to the original Docker-managed store using /etc/systemd/system/docker.service.d/90-lab-store.conf with [Service], an empty ExecStart=, ExecStart=/usr/bin/dockerd -H fd:// and TemporaryFileSystem=/run/containerd:rw. This gives the daemon a private writable runtime directory. Verified all three original containers were visible.
+4. Started only the retained lab node. Inside it, stat -fc %T /sys/fs/cgroup returned cgroup2fs, kubelet became active, crictl showed all four static Pods running and the API readyz endpoint returned ok. The node registered but reported NetworkPluginNotReady (CNI uninitialized). The earlier aborted bootstrap still requires recovery or clean recreation.
+
+Rollback if needed: stop lab workloads and Docker first. Remove only the new Docker drop-in and restore the saved wsl.conf, preserving any subsequent edits. Revert the two kernel flags in the newly created Windows file. Run wsl.exe --shutdown from PowerShell after saving work in all distributions. The previous setup used a manually started dockerd. Reverting to v1 would reintroduce the kubelet failure.
