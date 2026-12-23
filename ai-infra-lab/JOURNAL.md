@@ -14,4 +14,10 @@
 4. If Windows returned a server version while Ubuntu still failed, what read-only check would you choose next and why?
 5. With 3655 MiB visible to WSL and less than 1 GiB free on Windows, which measurement would you repeat before starting a cluster?
 
-**Status** — Awaiting your explanation. No installation or configuration change approved.
+**Learner observation** — Both clients reported versions. Neither reached a daemon.
+
+**Hypothesis** — Windows and Ubuntu use separate daemons.
+
+**Follow-up evidence** — Ubuntu has /usr/bin/dockerd, but pgrep found no running dockerd. systemd was not PID 1, so systemctl could not report service state. Docker Desktop was previously stopped.
+
+**Open question** — Could both clients reach Docker Desktop while Ubuntu's own daemon stays stopped? Predict what the two server IDs would show. No Docker startup or configuration change performed.
